@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>FCM Token Test</title>
+</head>
+<body>
+  <h1>FCM Token Generator</h1>
+  <button onclick="generateToken()">Get Token</button>
+  <div id="token" style="margin-top:20px; font-weight:bold;"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js";
+    import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging.js";
+
+    // 🔧 kendi config bilgilerini buraya yapıştır
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // Firebase init
+    const app = initializeApp(firebaseConfig);
+    const messaging = getMessaging(app);
+
+    // Token alma fonksiyonu
+    async function generateToken() {
+      try {
+        const token = await getToken(messaging, {
+          vapidKey: "YOUR_VAPID_KEY" // console’dan aldığın key
+        });
+
+        if (token) {
+          console.log("FCM Token:", token);
+          document.getElementById("token").innerText = token;
+        } else {
+          document.getElementById("token").innerText = "Token alınamadı.";
+        }
+      } catch (err) {
+        console.error("Token alma hatası:", err);
+        document.getElementById("token").innerText = "Hata: " + err.message;
+      }
+    }
+
+    // butonun görmesi için global yap
+    window.generateToken = generateToken;
+  </script>
+</body>
+</html>
